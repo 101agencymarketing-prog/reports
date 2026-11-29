@@ -229,7 +229,7 @@ details summary h2::before{content:"";position:absolute;inset-inline-start:0;top
   <div class="by"><span class="mark" aria-hidden="true"><i></i><b></b><i></i></span>إعداد وإدارة 101 Agency</div>
 </div></header>
 <main><div class="wrap">
-  <div class="toolbar"><div class="chips" role="group" aria-label="الفترة" id="periods"></div><div class="chips" role="group" aria-label="المنصة" id="plats"></div><div class="chips xdl" id="xdl" role="group" aria-label="تحميل التقرير"><button type="button" data-x="pdf">تحميل PDF</button><button type="button" data-x="csv">تحميل Excel</button></div></div><div class="xrange" id="xrange" hidden><label>من <input type="date" id="xfrom"></label><label>إلى <input type="date" id="xto"></label><button type="button" data-x="apply">عرض الفترة</button><span class="msg" id="xmsg"></span></div><div id="xprint"></div>
+  <div class="chips" role="group" aria-label="المشروع" id="projs" hidden style="margin-bottom:10px;width:fit-content"></div><div class="toolbar"><div class="chips" role="group" aria-label="الفترة" id="periods"></div><div class="chips" role="group" aria-label="المنصة" id="plats"></div><div class="chips xdl" id="xdl" role="group" aria-label="تحميل التقرير"><button type="button" data-x="pdf">تحميل PDF</button><button type="button" data-x="csv">تحميل Excel</button></div></div><div class="xrange" id="xrange" hidden><label>من <input type="date" id="xfrom"></label><label>إلى <input type="date" id="xto"></label><button type="button" data-x="apply">عرض الفترة</button><span class="msg" id="xmsg"></span></div><div id="xprint"></div>
   <section class="panel"><div class="panel-h"><h2>الملخص التنفيذي</h2><span class="stamp" id="stamp"></span></div>
     <div class="summary"><p class="lede" id="lede"></p><div class="hl" id="highlights"></div></div>
   </section>
@@ -516,7 +516,13 @@ const START=D.start||D.campaigns.reduce((m,c)=>Object.keys(c.days).reduce((x,d)=
 const mback=(d,n)=>{const y=+d.slice(0,4),m=+d.slice(5,7)-1-n,yy=y+Math.floor(m/12),mm=((m%12)+12)%12,dim=new Date(Date.UTC(yy,mm+1,0)).getUTCDate();return shift(yy+"-"+String(mm+1).padStart(2,"0")+"-"+String(Math.min(+d.slice(8),dim)).padStart(2,"0"),1)};
 const WS=shift(END,-((new Date(END+"T12:00:00Z").getUTCDay()+1)%7)),M1=END.slice(0,8)+"01",LM2=shift(M1,-1),LM1=LM2.slice(0,8)+"01";
 const P=[["start","من بداية الحملة",START,END],["month","الشهر الحالي",M1,END],["lastm","الشهر الماضي",LM1,LM2],["week","هذا الأسبوع",WS,END],["lastw","الأسبوع الماضي",shift(WS,-7),shift(WS,-1)],["3m","آخر 3 شهور",mback(END,3),END],["6m","آخر 6 شهور",mback(END,6),END],["12m","آخر سنة",mback(END,12),END]];
-let period="start",plat="all";try{const s=localStorage.getItem("nm.period");if(s&&P.some(p=>p[0]===s))period=s}catch(e){}
+let period="start",plat="all",proj="all";
+const ALLC=D.campaigns.slice(),PJ=D.projects||{},PJK=Object.keys(PJ).filter(k=>ALLC.some(c=>c.proj===k)),CLIENT0=D.client;
+const firstDay=L=>L.reduce((m,c)=>Object.keys(c.days).reduce((x,d)=>d<x?d:x,m),END);
+function applyProj(){D.campaigns=proj==="all"?ALLC:ALLC.filter(c=>c.proj===proj);P[0][2]=proj==="all"?START:firstDay(D.campaigns);
+ const h=document.getElementById("client");if(h)h.textContent=CLIENT0+(proj==="all"?"":" · "+PJ[proj]);window.__proj=proj;
+ const el=document.getElementById("projs");if(el){el.hidden=PJK.length<2;el.innerHTML='<button type="button" data-pj="all" aria-pressed="'+(proj==="all")+'">كل المشاريع</button>'+PJK.map(k=>'<button type="button" data-pj="'+k+'" aria-pressed="'+(proj===k)+'">'+esc(PJ[k])+"</button>").join("")}
+ try{document.dispatchEvent(new CustomEvent("projchange",{detail:proj}))}catch(e){}}try{const s=localStorage.getItem("nm.period");if(s&&P.some(p=>p[0]===s))period=s}catch(e){}
 const nf0=new Intl.NumberFormat("en-US",{maximumFractionDigits:0}),nf1=new Intl.NumberFormat("en-US",{maximumFractionDigits:1}),nf2=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtMoney=v=>v>=1000?nf0.format(v):nf2.format(v);
 const money=v=>isFinite(v)?'<span class="num" data-n="'+v+'" data-f="m">'+fmtMoney(v)+"</span> ر.س":"—";
@@ -708,12 +714,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)
 let rz,lw=window.innerWidth;window.addEventListener("resize",()=>{if(window.innerWidth===lw)return;lw=window.innerWidth;clearTimeout(rz);rz=setTimeout(()=>render(false),150)});
 if(!RM)document.documentElement.classList.add("anim");
 if(window.__xi)window.__xi({P:P,go:function(k){period=k;render(true)}});
+try{const s=localStorage.getItem("proj."+CLIENT0);if(s&&PJK.indexOf(s)>=0)proj=s}catch(e){}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-pj]");if(!b)return;proj=b.dataset.pj;try{localStorage.setItem("proj."+CLIENT0,proj)}catch(x){}applyProj();render(true)});
+applyProj();
 render(true);
 })();
 </script>
 <script>
 (function(){
-const D=JSON.parse(document.getElementById("data").textContent),C=D.creatives||[];if(!C.length)return;if(window.__clean)C.forEach(g=>{g.name=window.__clean(String(g.name||""))||g.name});
+const D=JSON.parse(document.getElementById("data").textContent),C0=D.creatives||[];if(!C0.length)return;let C=C0;if(window.__clean)C.forEach(g=>{g.name=window.__clean(String(g.name||""))||g.name});
 const sec=document.getElementById("creSec");sec.hidden=false;
 const PLN={meta:["Meta","var(--meta)"],snap:["Snapchat","var(--snap)"],tt:["TikTok","var(--tt)"]};
 const f0=new Intl.NumberFormat("en-US",{maximumFractionDigits:0}),f2=new Intl.NumberFormat("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -743,9 +752,11 @@ function draw(){
  document.getElementById("creFilter").innerHTML=[["all","الكل"],["win",ST.win],["prom",ST.prom],["test",ST.test],["weak",ST.weak]].filter(([k])=>k==="all"||cnt(k)).map(([k,l])=>'<button type="button" data-cf="'+k+'" aria-pressed="'+(k===flt)+'">'+l+" ("+cnt(k)+")</button>").join("");
  const good=byL.filter(g=>g.st==="win"||g.st==="prom"),list=(good.length?good:byL.filter(g=>g.l>0)).slice(0,12),rank=new Map(byL.map((g,i)=>[g,i+1]));
  document.getElementById("creGrid").innerHTML=list.map(g=>'<article class="cre"><div class="th"><span class="ph">'+PLN[g.p][0]+"</span>"+(g.thumb?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+esc(g.thumb)+'" onerror="this.remove()">':"")+'<span class="rk">#'+rank.get(g)+'</span>'+(ST[g.st]?'<span class="st '+g.st+'">'+ST[g.st]+'</span>':"")+'</div><div class="bd"><div class="nm" title="'+esc(g.name)+'">'+esc(g.name)+'</div><div class="mt"><span class="dot" style="background:'+PLN[g.p][1]+'"></span> '+PLN[g.p][0]+" · "+g.camps+" حملة · "+g.ads+' إعلان</div><div class="big"><span><b>'+f0.format(g.l)+'</b> تسجيل</span><span class="mt">'+(L?f0.format(g.l/L*100):0)+'% من التسجيلات</span></div><div class="bar"><span style="width:'+(L?(g.l/L*100).toFixed(1):0)+'%"></span></div><dl><div><dt>تكلفة التسجيل</dt><dd>'+M(g.cpl)+"</dd></div><div><dt>الصرف</dt><dd>"+M(g.s)+'</dd></div><div><dt>نسبة النقر</dt><dd><span class="num">'+(g.i?f2.format(g.c/g.i*100):"0")+'%</span></dd></div>'+(window.__xc?window.__xc(g):"")+"</dl></div></article>").join("")||'<p class="note">لا توجد تصاميم حققت نتائج في هذه الفترة بعد.</p>'}
+document.addEventListener("projchange",e=>{const k=e.detail;C=k&&k!=="all"?C0.filter(g=>g.proj===k):C0;sec.hidden=!C.length;flt="all";if(C.length)draw()});
+if(window.__proj&&window.__proj!=="all"){C=C0.filter(g=>g.proj===window.__proj);sec.hidden=!C.length}
 document.addEventListener("click",e=>{const w=e.target.closest("[data-cw]");if(w){win=w.dataset.cw;flt="all";draw();return}const f=e.target.closest("[data-cf]");if(f){flt=f.dataset.cf;draw()}});
 draw()})();
 </script>
 
 
-<!-- client-v3 --></body></html>
+<!-- client-v3 --><!-- client-proj --></body></html>
