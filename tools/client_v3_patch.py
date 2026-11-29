@@ -121,6 +121,7 @@ rep('''<span class="st '+g.st+'">'+ST[g.st]+'</span>''', ''''+(ST[g.st]?'<span c
 rep('''+'</dl><div class="rec'+(g.fat?" fat":"")+'">'+g.rec+"</div></div></article>"''', '''+"</dl></div></article>"''')
 rep('''||'<p class="note">لا توجد تصاميم في هذا التصنيف.</p>\'''', '''||'<p class="note">لا توجد تصاميم حققت نتائج في هذه الفترة بعد.</p>\'''')
 
+rep('cnt(cs.filter(c=>isActive(c.status)).length)+" نشطة الآن"', 'cnt(camps.filter(c=>isActive(c.status)).length)+" نشطة الآن"')
 t = t.replace("</body></html>", "<!-- client-v3 --></body></html>") if "</body></html>" in t else t + "\n<!-- client-v3 -->"
 open(out, "w", encoding="utf8").write(t)
 print("patched")

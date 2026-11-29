@@ -550,7 +550,7 @@ function render(anim){
 
  /* KPIs */
  const k=(c,l,v,d,s)=>'<div class="kpi '+c+'"><div class="lbl">'+l+'</div><div class="val">'+v+'</div><div class="sub">'+(d||"")+" "+s+"</div></div>";
- $("#kpis").innerHTML=k("","إجمالي الصرف",money(all.s),delta(all.s,prev.s,false).replace(/delta (up|down)/,"delta flat"),'<span class="cmp">'+cmpTxt+"</span>")+k("hero","العملاء المحتملون",cnt(all.res),delta(all.res,prev.res,false),cnt(all.f)+" نموذج · "+cnt(all.m)+" محادثة")+k("","تكلفة العميل المحتمل",money(all.cpl),delta(all.cpl,prev.cpl,true),"الأقل أفضل")+k("","حملات صرفت في الفترة",cnt(camps.length),"",cnt(cs.filter(c=>isActive(c.status)).length)+" نشطة الآن")+
+ $("#kpis").innerHTML=k("","إجمالي الصرف",money(all.s),delta(all.s,prev.s,false).replace(/delta (up|down)/,"delta flat"),'<span class="cmp">'+cmpTxt+"</span>")+k("hero","العملاء المحتملون",cnt(all.res),delta(all.res,prev.res,false),cnt(all.f)+" نموذج · "+cnt(all.m)+" محادثة")+k("","تكلفة العميل المحتمل",money(all.cpl),delta(all.cpl,prev.cpl,true),"الأقل أفضل")+k("","حملات صرفت في الفترة",cnt(camps.length),"",cnt(camps.filter(c=>isActive(c.status)).length)+" نشطة الآن")+
   k("","مرات الظهور",cnt(all.i),delta(all.i,prev.i,false),"")+k("","النقرات",cnt(all.c),delta(all.c,prev.c,false),"")+k("","متوسط العملاء يوميًا",'<span class="num">'+nf1.format(all.res/len)+"</span>",delta(all.res/len,prev.res/len,false),"عميل محتمل في اليوم")+k("","متوسط الصرف اليومي",money(all.s/len),"","");
 
  /* platform split (all platforms) */
