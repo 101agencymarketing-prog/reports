@@ -24,6 +24,7 @@ def leads(p, r):
 rep = json.load(open(sys.argv[1], encoding="utf8"))
 fx = rep.get("fx", {"SAR":1,"USD":3.75,"AED":1.021})
 camps = {(c["p"], c["name"].strip()) for c in rep["campaigns"]}
+pmap = {(c["p"], c["name"].strip()): c.get("proj") for c in rep["campaigns"] if c.get("proj")}
 def agg(path):
     d = json.load(open(path, encoding="utf8")); out = {}
     for p in ("meta","snap","tt"):
@@ -39,6 +40,8 @@ def agg(path):
             g["vv"] += n(r.get("actions_video_view") if p == "meta" else r.get("video_views") if p == "snap" else 0)
             g["vc"] += n(r.get("video_thruplay_watched_actions_video_view") if p == "meta" else r.get("view_completion") if p == "snap" else 0)
             g["camps"].add((r.get("campaign") or "").strip())
+            pj = pmap.get((p, (r.get("campaign") or "").strip()))
+            if pj: g.setdefault("pj", {}); g["pj"][pj] = g["pj"].get(pj, 0) + s
             nm = str(r.get("ad_name") or "—"); g["names"][nm] = g["names"].get(nm, 0) + s
             th = r.get("thumbnail_url") or r.get("image_url")
             if th and not g["thumb"]: g["thumb"] = th
@@ -50,6 +53,7 @@ for k, g in full.items():
     res.append({"p":g["p"],"name":max(g["names"].items(), key=lambda kv:kv[1])[0],"thumb":g["thumb"],
         "s":round(g["s"],2),"l":int(g["l"]),"i":int(g["i"]),"c":int(g["c"]),"ads":g["ads"],"camps":len(g["camps"]),
         "s7":round(r7.get("s",0),2),"l7":int(r7.get("l",0)),"i7":int(r7.get("i",0)),"c7":int(r7.get("c",0))})
+    if g.get("pj"): res[-1]["proj"] = max(g["pj"].items(), key=lambda kv: kv[1])[0]
     if g["reach"] > 0: res[-1]["fq"] = round(g["ri"] / g["reach"], 2)
     if g["vv"] > 0: res[-1]["vv"] = int(g["vv"]); res[-1]["vc"] = int(g["vc"])
 res.sort(key=lambda x:(-x["l"], x["s"]))
