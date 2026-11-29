@@ -31,7 +31,7 @@ def norm(p, r):
     acc = str(r.get("account_id", ""))
     camp = (r.get("campaign") or "—").strip()
     key = p + ":" + acc
-    client = "Makkiyoon26" if key == "meta:1597810178042256" else "مكيون" if "mayan" in camp.lower() else CLIENTS.get(key, r.get("account_name") or acc)
+    client = "Makkiyoon26" if key == "meta:1597810178042256" else "مكيون" if ("mayan" in camp.lower() or "suhail" in camp.lower()) else CLIENTS.get(key, r.get("account_name") or acc)
     return {"p":p,"acc":acc,"accName":(r.get("account_name") or acc).strip(),"client":client,"cur":cur,"camp":camp,
             "status":r.get("campaign_status") or "","s":round(n(r.get("spend"))*FX.get(cur,1),2),
             "i":int(n(r.get("impressions"))),"c":int(clicks),"l":int(leads)}
